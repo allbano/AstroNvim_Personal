@@ -42,11 +42,16 @@ return {
       },
       -- Adicione esta seção para resolver os conflitos LSP
       lsp = {
+        override = {
+          ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+          ["vim.lsp.util.stylize_markdown"] = true,
+          ["cmp.entry.get_documentation"] = true,
+        },
         hover = {
-          enabled = false, -- Desativa o handler do hover do Noice
+          enabled = true,
         },
         signature = {
-          enabled = false, -- Desativa o handler da signature_help do Noice
+          enabled = true,
         },
       },
     },
