@@ -1,59 +1,50 @@
 ---@type LazySpec
 return {
-  {
-    "folke/noice.nvim",
-    event = "VeryLazy",
-    dependencies = {
-      "MunifTanjim/nui.nvim",
-      "rcarriga/nvim-notify",
+  "folke/noice.nvim",
+  event = "VeryLazy", -- Defer message UI setup until the editor is ready.
+  dependencies = {
+    "MunifTanjim/nui.nvim", -- Provide the popup primitives used by Noice.
+  },
+  opts = {
+    -- Render the command line in a popup near the bottom of the screen.
+    cmdline = {
+      enabled = true,
+      view = "cmdline_popup",
     },
-    opts = {
-      -- Configurações básicas
-      cmdline = {
-        enabled = true,
-        view = "cmdline_popup",
-      },
-      messages = {
-        enabled = true,
-        view = "notify",
-      },
-      -- Adicione esta seção para customizar a posição
-      views = {
-        cmdline_popup = {
-          position = {
-            row = "95%", -- Posiciona perto da parte inferior (ajuste o % conforme necessário)
-            col = "50%", -- Centralizado horizontalmente
-          },
-          size = {
-            width = "60%", -- Largura do popup
-            height = "auto",
-          },
+
+    -- Route regular messages through `vim.notify`, which Snacks provides.
+    messages = {
+      enabled = true,
+      view = "notify",
+    },
+
+    -- Keep the command popup and its completion menu aligned.
+    views = {
+      cmdline_popup = {
+        position = {
+          row = "95%",
+          col = "50%",
         },
-        -- Opcional: Ajuste o popupmenu para acompanhar a cmdline
-        popupmenu = {
-          position = {
-            row = "99%", -- Ajuste fino para alinhar com a cmdline
-            col = "50%",
-          },
-          size = {
-            width = "60%",
-          },
+        size = {
+          width = "60%",
+          height = "auto",
         },
       },
-      -- Adicione esta seção para resolver os conflitos LSP
-      lsp = {
-        override = {
-          ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-          ["vim.lsp.util.stylize_markdown"] = true,
-          ["cmp.entry.get_documentation"] = true,
+      popupmenu = {
+        position = {
+          row = "99%",
+          col = "50%",
         },
-        hover = {
-          enabled = true,
-        },
-        signature = {
-          enabled = true,
+        size = {
+          width = "60%",
         },
       },
+    },
+
+    -- Let Noice render hover and signature help without deprecated overrides.
+    lsp = {
+      hover = { enabled = true },
+      signature = { enabled = true },
     },
   },
 }

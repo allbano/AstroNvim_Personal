@@ -1,163 +1,112 @@
--- AstroLSP allows you to customize the features in AstroNvim's LSP configuration engine
--- Configuration documentation can be found with `:h astrolsp`
--- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
---       as this provides autocomplete and documentation while editing
-
 ---@type LazySpec
 return {
   "AstroNvim/astrolsp",
   ---@type AstroLSPOpts
-  opts = {
-    -- Configuration table of features provided by AstroLSP
-    features = {
-      codelens = true, -- enable/disable codelens refresh on start
-      inlay_hints = false, -- enable/disable inlay hints on start
-      semantic_tokens = true, -- enable/disable semantic token highlighting
-    },
-    -- customize lsp formatting options
-    formatting = {
-      -- control auto formatting on save
-      format_on_save = {
-        enabled = true, -- enable or disable format on save globally
-        allow_filetypes = { -- enable format on save for specified filetypes only
-          -- "go",
-        },
-        ignore_filetypes = { -- disable format on save for specified filetypes
-          -- "python",
-        },
+  opts = function(_, opts)
+    local config = {
+      -- Enable LSP features through AstroLSP's Neovim 0.12-native implementation.
+      features = {
+        codelens = true,
+        inlay_hints = true,
+        semantic_tokens = true,
       },
-      disabled = { -- disable formatting capabilities for the listed language servers
-        -- disable lua_ls formatting capability if you want to use StyLua to format your lua code
-        -- "lua_ls",
-      },
-      timeout_ms = 1000, -- default format timeout
-      -- filter = function(client) -- fully override the default formatting function
-      --   return true
-      -- end
-    },
-    -- enable servers that you already have installed without mason
-    servers = {
-      rust_analyzer = {
-        -- Aqui vão as configurações específicas para o rust_analyzer
-        settings = {
-          ["rust-analyzer"] = {
-            -- Esta é a parte mais importante para o Clippy:
-            checkOnSave = {
-              command = "clippy", -- Garanta que esta linha esteja presente e não comentada
-              -- extraArgs = { "--", "-Dwarnings" }, -- Opcional: Para tratar warnings como erros
-            },
-            -- outras configurações do rust-analyzer (inlay hints, etc.)
-            inlayHints = {
-              enable = true,
-              typeHints = true,
-              parameterHints = true,
-              bindingHints = true,
-              closureCaptureHints = true,
-              lifetimeElisionHints = true,
-              discriminantHints = true,
-            },
-          },
-        },
-      },
-      lua_ls = {
-        -- Opcional: Você pode personalizar configurações específicas do lua_ls aqui
-        settings = {
-          Lua = {
-            -- Estas são configurações comuns para o Lua Language Server
-            workspace = {
-              -- Diz ao lua_ls para pesquisar por arquivos em todo o diretório de trabalho
-              checkThirdParty = false,
-            },
-            completion = {
-              callSnippet = "Replace",
-            },
-            -- Linting (diagnósticos) já vêm habilitados por padrão com as configurações abaixo
-            diagnostics = {
-              globals = { "vim" }, -- Importante: Adicione "vim" para evitar avisos de globais não definidas
-              -- Você pode adicionar outras globais se usar frameworks específicos (e.g., "love")
-            },
-            telemetry = {
-              enable = false, -- Desabilita o envio de telemetria
-            },
-          },
-        },
-      },
-      -- "pyright"
-      -- NOVA CONFIGURAÇÃO DO TAPLO (TOML) AQUI ↓
-      taplo = {
-        settings = {
-          evenBetterToml = {
-          -- Exemplo: Habilitar/Desabilitar formatação automática
-            formatter = {
-              enabled = true, -- Altere para "false" se não quiser formatação automática
-            },
-            -- Outras configurações do taplo (se necessário)
-            -- schema = {
-            --   catalogs = { "https://json.schemastore.org/" },
-            -- },
-          },
-        },
-      },
-    },
-    -- customize language server configuration options passed to `lspconfig`
-    ---@diagnostic disable: missing-fields
-    config = {
-      -- clangd = { capabilities = { offsetEncoding = "utf-8" } },
-    },
-    -- customize how language servers are attached
-    handlers = {
-      -- a function without a key is simply the default handler, functions take two parameters, the server name and the configured options table for that server
-      -- function(server, opts) require("lspconfig")[server].setup(opts) end
 
-      -- the key is the server that is being setup with `lspconfig`
-      -- rust_analyzer = false, -- setting a handler to false will disable the set up of that language server
-      -- pyright = function(_, opts) require("lspconfig").pyright.setup(opts) end -- or a custom handler function can be passed
-    },
-    -- Configure buffer local auto commands to add when attaching a language server
-    autocmds = {
-      -- first key is the `augroup` to add the auto commands to (:h augroup)
-      lsp_codelens_refresh = {
-        -- Optional condition to create/delete auto command group
-        -- can either be a string of a client capability or a function of `fun(client, bufnr): boolean`
-        -- condition will be resolved for each client on each execution and if it ever fails for all clients,
-        -- the auto commands will be deleted for that buffer
-        cond = "textDocument/codeLens",
-        -- cond = function(client, bufnr) return client.name == "lua_ls" end,
-        -- list of auto commands to set
-        {
-          -- events to trigger
-          event = { "InsertLeave", "BufEnter" },
-          -- the rest of the autocmd options (:h nvim_create_autocmd)
-          desc = "Refresh codelens (buffer)",
-          callback = function(args)
-            if require("astrolsp").config.features.codelens then vim.lsp.codelens.refresh { bufnr = args.buf } end
+      -- Enable the language servers that correspond to the parsers and tools
+      -- installed through Mason.
+      servers = {
+        "jsonls",
+        "lua_ls",
+        "marksman",
+        "rust_analyzer",
+        "sqls",
+        "taplo",
+        "yamlls",
+      },
+
+      -- Format on save with external formatters exposed by none-ls. The Lua and
+      -- SQL servers are disabled as formatters to keep one formatter per filetype.
+      formatting = {
+        format_on_save = { enabled = true },
+        disabled = { "lua_ls", "sqls" },
+        timeout_ms = 2000,
+      },
+
+      -- Merge repository-specific preferences into Neovim's native LSP configs.
+      config = {
+        lua_ls = {
+          settings = {
+            Lua = {
+              workspace = { checkThirdParty = false },
+              completion = { callSnippet = "Replace" },
+              hint = {
+                enable = true,
+                arrayIndex = "Disable",
+              },
+            },
+          },
+        },
+
+        -- Schema lists are populated below after SchemaStore has loaded.
+        jsonls = {
+          settings = {
+            json = {
+              validate = { enable = true },
+            },
+          },
+        },
+
+        -- Disable yamlls' remote schema store because schemastore.nvim supplies
+        -- the same data locally and keeps it current through Lazy updates.
+        yamlls = {
+          settings = {
+            yaml = {
+              schemaStore = {
+                enable = false,
+                url = "",
+              },
+            },
+          },
+        },
+
+        -- Run Clippy without checking dependencies on each Rust save.
+        rust_analyzer = {
+          settings = {
+            ["rust-analyzer"] = {
+              files = {
+                exclude = {
+                  ".direnv",
+                  ".git",
+                  "target",
+                },
+              },
+              check = {
+                command = "clippy",
+                extraArgs = { "--no-deps" },
+              },
+            },
+          },
+        },
+
+        -- sqls formatting is intentionally disabled because its formatter is
+        -- unreliable; SQLFluff is enabled when a project provides `.sqlfluff`.
+        sqls = {
+          on_attach = function(client)
+            client.server_capabilities.documentFormattingProvider = false
+            client.server_capabilities.documentRangeFormattingProvider = false
           end,
         },
       },
-    },
-    -- mappings to be set up on attaching of a language server
-    mappings = {
-      n = {
-        -- a `cond` key can provided as the string of a server capability to be required to attach, or a function with `client` and `bufnr` parameters from the `on_attach` that returns a boolean
-        gD = {
-          function() vim.lsp.buf.declaration() end,
-          desc = "Declaration of current symbol",
-          cond = "textDocument/declaration",
-        },
-        ["<Leader>uY"] = {
-          function() require("astrolsp.toggles").buffer_semantic_tokens() end,
-          desc = "Toggle LSP semantic highlight (buffer)",
-          cond = function(client)
-            return client.supports_method "textDocument/semanticTokens/full" and vim.lsp.semantic_tokens ~= nil
-          end,
-        },
-      },
-    },
-    -- A custom `on_attach` function to be run after the default `on_attach` function
-    -- takes two parameters `client` and `bufnr`  (`:h lspconfig-setup`)
-    on_attach = function(client, bufnr)
-      -- this would disable semanticTokensProvider for all clients
-      -- client.server_capabilities.semanticTokensProvider = nil
-    end,
+    }
+
+    -- Native `vim.lsp.config` does not run the legacy `on_new_config`
+    -- callbacks, so materialize the current catalogs before merging the opts.
+    config.config.jsonls.settings.json.schemas = require("schemastore").json.schemas()
+    config.config.yamlls.settings.yaml.schemas = require("schemastore").yaml.schemas()
+    return vim.tbl_deep_extend("force", opts, config)
+  end,
+
+  -- SchemaStore is a direct dependency, loaded on demand by jsonls/yamlls.
+  dependencies = {
+    { "b0o/schemastore.nvim", lazy = true },
   },
 }

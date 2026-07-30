@@ -1,34 +1,65 @@
-# AstroNvim Template
+# Configuração pessoal do Neovim
 
-**NOTE:** This is for AstroNvim v5+
+Configuração baseada no AstroNvim v6 e validada com Neovim 0.12. Todas as
+extensões adicionais são declaradas diretamente neste repositório; o
+AstroCommunity não é utilizado.
 
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
+## Recursos
 
-## 🛠️ Installation
+- Completion com `blink.cmp` e snippets do AstroNvim.
+- LSP para Lua, Rust, JSON, YAML, SQL, TOML e Markdown.
+- Schemas atuais para JSON e YAML com `schemastore.nvim`.
+- Formatação e diagnóstico externo com `none-ls`, StyLua, Selene e SQLFluff.
+- Diagnóstico de scripts shell com `nvim-lint` e ShellCheck.
+- Interface com TokyoNight transparente, Noice, Snacks, Neo-tree, Aerial e
+  Rainbow Delimiters.
+- Winbar com caminho, nome do arquivo e breadcrumbs de símbolos.
 
-#### Make a backup of your current nvim and shared folder
+## Requisitos
 
-```shell
+- Neovim 0.12 ou posterior.
+- Git, `curl` e um compilador C para instalação de plugins e parsers.
+- Uma Nerd Font para os ícones.
+- Toolchain Rust com `cargo` e `rustc`; Mason instala o Rust Analyzer.
+
+Os demais servidores, formatadores e linters são instalados automaticamente
+pelo Mason na primeira inicialização.
+
+## Instalação
+
+Faça backup da configuração e dos dados existentes antes de clonar:
+
+```sh
 mv ~/.config/nvim ~/.config/nvim.bak
 mv ~/.local/share/nvim ~/.local/share/nvim.bak
 mv ~/.local/state/nvim ~/.local/state/nvim.bak
 mv ~/.cache/nvim ~/.cache/nvim.bak
-```
-
-#### Create a new user repository from this template
-
-Press the "Use this template" button above to create a new repository to store your user configuration.
-
-You can also just clone this repository directly if you do not want to track your user configuration in GitHub.
-
-#### Clone the repository
-
-```shell
-git clone https://github.com/<your_user>/<your_repository> ~/.config/nvim
-```
-
-#### Start Neovim
-
-```shell
+git clone <url-do-repositorio> ~/.config/nvim
 nvim
 ```
+
+O `lazy-lock.json` faz parte do repositório para que máquinas diferentes
+resolvam exatamente as mesmas revisões dos plugins.
+
+## Manutenção
+
+Use `:Lazy update` para atualizar plugins e `:MasonToolsUpdate` para atualizar
+ferramentas externas. Depois de uma atualização, execute estas verificações
+dentro do Neovim, onde os binários isolados pelo Mason estão no `PATH`:
+
+```vim
+:checkhealth
+:!stylua --check .
+:!selene .
+:Lazy check
+```
+
+O roteiro e as decisões da migração v5 → v6 estão em
+[`docs/migration_v5_to_v6.md`](docs/migration_v5_to_v6.md).
+
+## Estrutura
+
+- `init.lua`: bootstrap mínimo do `lazy.nvim`.
+- `lua/lazy_setup.lua`: import do AstroNvim v6 e dos specs locais.
+- `lua/plugins/`: plugins e overrides separados por responsabilidade.
+- `docs/`: documentação de manutenção e migração.

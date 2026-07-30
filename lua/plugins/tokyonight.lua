@@ -1,17 +1,13 @@
+---@type LazySpec
 return {
   "folke/tokyonight.nvim",
-  lazy = false,
-  priority = 1000, -- Garante que seja carregado cedo
-  config = function()
-    require("tokyonight").setup {
-      style = "moon",
-      transparent = false,
-      styles = {
-        sidebars = "transparent",
-        floats = "transparent",
-      },
-    }
-    -- Dark
-    vim.cmd.colorscheme "tokyonight"
-  end,
+  lazy = true, -- lazy.nvim loads colorschemes automatically when requested.
+  opts = {
+    style = "moon", -- Use TokyoNight's higher-contrast moon palette.
+    transparent = true, -- Use the terminal background without another transparency plugin.
+    styles = {
+      sidebars = "transparent",
+      floats = "transparent",
+    },
+  },
 }

@@ -1,85 +1,98 @@
--- AstroCore provides a central place to modify mappings, vim options, autocommands, and more!
--- Configuration documentation can be found with `:h astrocore`
--- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
---       as this provides autocomplete and documentation while editing
-
 ---@type LazySpec
 return {
   "AstroNvim/astrocore",
   ---@type AstroCoreOpts
-  opts = {
-    -- Configure core features of AstroNvim
-    features = {
-      large_buf = { size = 1024 * 256, lines = 10000 }, -- set global limits for large files for disabling features like treesitter
-      autopairs = true, -- enable autopairs at start
-      cmp = true, -- enable completion at start
-      diagnostics = { virtual_text = true, virtual_lines = false }, -- diagnostic settings on startup
-      highlighturl = true, -- highlight URLs at start
-      notifications = true, -- enable notifications at start
-    },
-    -- Diagnostics configuration (for vim.diagnostics.config({...})) when diagnostics are on
-    diagnostics = {
-      virtual_text = true,
-      underline = true,
-    },
-    -- passed to `vim.filetype.add`
-    filetypes = {
-      -- see `:h vim.filetype.add` for usage
-      extension = {
-        foo = "fooscript",
+  opts = function(_, opts)
+    local config = {
+      -- Enable editor-wide AstroNvim features and protect expensive features on large files.
+      features = {
+        large_buf = { size = 1024 * 256, lines = 10000 },
+        autopairs = true,
+        cmp = true,
+        diagnostics = { virtual_text = true, virtual_lines = false },
+        highlighturl = true,
+        notifications = true,
       },
-      filename = {
-        [".foorc"] = "fooscript",
-      },
-      pattern = {
-        [".*/etc/foo/.*"] = "fooscript",
-      },
-    },
-    -- vim options can be configured here
-    options = {
-      opt = { -- vim.opt.<key>
-        relativenumber = true, -- sets vim.opt.relativenumber
-        number = true, -- sets vim.opt.number
-        spell = false, -- sets vim.opt.spell
-        signcolumn = "yes", -- sets vim.opt.signcolumn to yes
-        wrap = false, -- sets vim.opt.wrap
-        cursorline = true,
-        cursorcolumn = true,
-      },
-      g = { -- vim.g.<key>
-        -- configure global vim variables (vim.g)
-        -- NOTE: `mapleader` and `maplocalleader` must be set in the AstroNvim opts or before `lazy.setup`
-        -- This can be found in the `lua/lazy_setup.lua` file
-      },
-    },
-    -- Mappings can be configured through AstroCore as well.
-    -- NOTE: keycodes follow the casing in the vimdocs. For example, `<Leader>` must be capitalized
-    mappings = {
-      -- first key is the mode
-      n = {
-        -- second key is the lefthand side of the map
 
-        -- navigate buffer tabs
-        ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
-        ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
+      -- Show concise inline diagnostics while retaining underlines for visibility.
+      diagnostics = {
+        virtual_text = true,
+        underline = true,
+      },
 
-        -- mappings seen under group name "Buffer"
-        ["<Leader>bd"] = {
-          function()
-            require("astroui.status.heirline").buffer_picker(
-              function(bufnr) require("astrocore.buffer").close(bufnr) end
-            )
-          end,
-          desc = "Close buffer from tabline",
+      -- Install only the parsers used by the configured language servers.
+      -- AstroCore v6 enables highlighting and indentation with Neovim's native
+      -- Treesitter APIs; nvim-treesitter is only responsible for the parsers.
+      treesitter = {
+        ensure_installed = {
+          "bash",
+          "json",
+          "lua",
+          "luadoc",
+          "markdown",
+          "markdown_inline",
+          "query",
+          "rust",
+          "sql",
+          "toml",
+          "vim",
+          "vimdoc",
+          "yaml",
+        },
+        highlight = true,
+        indent = true,
+      },
+
+      -- Treat PostgreSQL scripts as SQL without requiring a modeline.
+      filetypes = {
+        extension = {
+          pg = "sql",
+        },
+      },
+
+      -- Apply global Neovim options through AstroCore.
+      options = {
+        opt = {
+          relativenumber = true,
+          number = true,
+          spell = false,
+          signcolumn = "yes",
+          wrap = false,
+          cursorline = true,
         },
 
-        -- tables with just a `desc` key will be registered with which-key if it's installed
-        -- this is useful for naming menus
-        -- ["<Leader>b"] = { desc = "Buffers" },
-
-        -- setting a mapping to false will disable it
-        -- ["<C-S>"] = false,
+        -- Configure only providers used by this plugin graph.
+        g = {
+          python3_host_prog = vim.fn.exepath "python",
+          loaded_node_provider = 0,
+          loaded_perl_provider = 0,
+          loaded_ruby_provider = 0,
+        },
       },
-    },
-  },
+
+      -- Add buffer navigation mappings while keeping AstroNvim's defaults.
+      mappings = {
+        n = {
+          ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
+          ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
+
+          -- Pick a visible buffer and close it without switching to it first.
+          ["<Leader>bd"] = {
+            function()
+              require("astroui.status.heirline").buffer_picker(
+                function(bufnr) require("astrocore.buffer").close(bufnr) end
+              )
+            end,
+            desc = "Close buffer from tabline",
+          },
+        },
+      },
+    }
+
+    -- Merge local settings after AstroNvim defaults, then remove the v6.0.6
+    -- compatibility key deprecated by Neovim 0.12 in favor of `on_jump`.
+    opts = vim.tbl_deep_extend("force", opts, config)
+    if opts.diagnostics.jump then opts.diagnostics.jump.float = nil end
+    return opts
+  end,
 }

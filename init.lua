@@ -1,8 +1,8 @@
--- This file simply bootstraps the installation of Lazy.nvim and then calls other files for execution
--- This file doesn't necessarily need to be touched, BE CAUTIOUS editing this file and proceed at your own risk.
+-- Bootstrap lazy.nvim before loading the AstroNvim plugin specification.
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
-if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
+-- AstroNvim v6 requires a Neovim version that exposes libuv through `vim.uv`.
+if not (vim.env.LAZY or vim.uv.fs_stat(lazypath)) then
   -- stylua: ignore
   local result = vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
   if vim.v.shell_error ~= 0 then
@@ -15,7 +15,7 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
--- validate that lazy is available
+-- Stop with a readable message if the plugin manager could not be loaded.
 if not pcall(require, "lazy") then
   -- stylua: ignore
   vim.api.nvim_echo({ { ("Unable to load lazy from: %s\n"):format(lazypath), "ErrorMsg" }, { "Press any key to exit...", "MoreMsg" } }, true, {})
@@ -23,5 +23,5 @@ if not pcall(require, "lazy") then
   vim.cmd.quit()
 end
 
+-- Load the AstroNvim core and the repository-specific plugin graph.
 require "lazy_setup"
-require "polish"

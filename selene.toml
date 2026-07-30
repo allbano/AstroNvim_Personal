@@ -1,8 +1,8 @@
+# Use the local Neovim standard declared in `neovim.yml`.
 std = "neovim"
 
 [rules]
-global_usage = "allow"
-if_same_then_else = "allow"
-incorrect_standard_library_use = "allow"
+# Lazy plugin specs mix array entries and named options by design.
 mixed_table = "allow"
+# Compact callback bodies are accepted when they remain readable.
 multiple_statements = "allow"

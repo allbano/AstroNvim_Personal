@@ -1,6 +1,8 @@
 ---
+# Selene starts with Lua 5.1 semantics, which match Neovim's LuaJIT runtime.
 base: lua51
 
+# `vim` is injected globally by Neovim and may expose any runtime API.
 globals:
   vim:
     any: true

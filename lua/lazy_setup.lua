@@ -1,25 +1,26 @@
+-- Build the plugin graph from AstroNvim and the local plugin specifications.
 require("lazy").setup({
   {
     "AstroNvim/AstroNvim",
-    version = "^5", -- Remove version tracking to elect for nightly AstroNvim
+    version = "^6", -- Follow stable AstroNvim v6 releases instead of nightly commits.
     import = "astronvim.plugins",
-    opts = { -- AstroNvim options must be set here with the `import` key
-      mapleader = " ", -- This ensures the leader key must be configured before Lazy is set up
-      maplocalleader = ",", -- This ensures the localleader key must be configured before Lazy is set up
-      icons_enabled = true, -- Set to false to disable icons (if no Nerd Font is available)
-      pin_plugins = nil, -- Default will pin plugins when tracking `version` of AstroNvim, set to true/false to override
-      update_notifications = true, -- Enable/disable notification about running `:Lazy update` twice to update pinned plugins
+    opts = {
+      mapleader = " ", -- Configure the leader before plugin mappings are created.
+      maplocalleader = ",", -- Use comma for filetype-local mappings.
+      icons_enabled = true, -- Enable Nerd Font icons throughout AstroNvim.
+      pin_plugins = nil, -- Use the plugin snapshot associated with the selected v6 release.
+      update_notifications = true, -- Notify when a second update is needed for a new snapshot.
     },
   },
-  { import = "community" },
-  { import = "plugins" },
+  { import = "plugins" }, -- Apply repository-specific plugins and overrides.
 } --[[@as LazySpec]], {
-  -- Configure any other `lazy.nvim` configuration options here
+  -- Keep safe fallback colorschemes available while plugins are installed.
   install = { colorscheme = { "astrotheme", "habamax" } },
+  -- Make the Lazy UI opaque so it remains readable with a transparent theme.
   ui = { backdrop = 100 },
   performance = {
     rtp = {
-      -- disable some rtp plugins, add more to your liking
+      -- Disable bundled runtime plugins that this configuration does not use.
       disabled_plugins = {
         "gzip",
         "netrwPlugin",

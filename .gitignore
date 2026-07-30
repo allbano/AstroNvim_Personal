@@ -1,1 +1,2 @@
-lazy-lock.json
+# Neovim may create this diagnostic log when its RPC server cannot start.
+nvim.log
