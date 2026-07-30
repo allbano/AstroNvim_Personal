@@ -9,10 +9,11 @@ AstroCommunity não é utilizado.
 - Completion com `blink.cmp` e snippets do AstroNvim.
 - LSP para Lua, Rust, JSON, YAML, SQL, TOML e Markdown.
 - Schemas atuais para JSON e YAML com `schemastore.nvim`.
-- Formatação e diagnóstico externo com `none-ls`, StyLua, Selene e SQLFluff.
-- Diagnóstico de scripts shell com `nvim-lint` e ShellCheck.
-- Interface com TokyoNight transparente, Noice, Snacks, Neo-tree, Aerial e
-  Rainbow Delimiters.
+- Formatação com `conform.nvim`, StyLua e SQLFluff, usando LSP como fallback.
+- Diagnóstico externo com `nvim-lint`, Selene, SQLFluff e ShellCheck.
+- Interface com TokyoNight, transparência alternável por `transparent.nvim`,
+  Noice, Snacks Explorer, Aerial, Rainbow Delimiters e destaque de TODOs com
+  `mini.hipatterns`.
 - Winbar com caminho, nome do arquivo e breadcrumbs de símbolos.
 
 ## Requisitos
@@ -41,6 +42,10 @@ nvim
 O `lazy-lock.json` faz parte do repositório para que máquinas diferentes
 resolvam exatamente as mesmas revisões dos plugins.
 
+## Transparência
+
+Use `:TransparentEnable`, `:TransparentDisable` ou `:TransparentToggle`.
+
 ## Manutenção
 
 Use `:Lazy update` para atualizar plugins e `:MasonToolsUpdate` para atualizar
@@ -56,6 +61,8 @@ dentro do Neovim, onde os binários isolados pelo Mason estão no `PATH`:
 
 O roteiro e as decisões da migração v5 → v6 estão em
 [`docs/migration_v5_to_v6.md`](docs/migration_v5_to_v6.md).
+A implantação que removeu a dependência transitiva de `plenary.nvim` está em
+[`docs/updates_plenary_features.md`](docs/updates_plenary_features.md).
 
 ## Estrutura
 

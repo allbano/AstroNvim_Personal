@@ -36,14 +36,15 @@ através do histórico e do diff do Git.
    AstroCore, AstroLSP, Mason e SchemaStore.
 5. Instalar `rust_analyzer` pelo Mason e configurá-lo diretamente para
    executar Clippy sem analisar dependências.
-6. Manter `none-ls` como integração direta de StyLua, Selene e SQLFluff e usar
-   uma configuração mínima de `nvim-lint` somente para ShellCheck, sem APIs
-   privadas ou execução duplicada.
+6. Usar `conform.nvim` para StyLua, SQLFluff e fallback LSP; executar Selene,
+   SQLFluff e ShellCheck diretamente com `nvim-lint`, sem APIs privadas ou
+   caminhos duplicados.
 7. Usar Noice para hover/signature e Snacks para notificações, removendo
    `lsp_signature.nvim` e `nvim-notify`.
 8. Remover Rich Presence: `presence.nvim` existia apenas no lockfile e não
    havia configuração ativa que justificasse substituí-lo.
-9. Usar a transparência nativa do TokyoNight e remover `transparent.nvim`.
+9. Manter `transparent.nvim` diretamente, sem AstroCommunity, usando somente
+   opções atuais e preservando os comandos de ativação e desativação.
 10. Usar folds nativos do Neovim/AstroNvim v6 e remover `nvim-ufo`.
 11. Versionar `lazy-lock.json` para instalações reproduzíveis.
 
@@ -91,19 +92,20 @@ através do histórico e do diff do Git.
   `nvim-lint._resolve_linter_by_ft`.
 - Remover o timer global baseado em `vim.loop`.
 - Remover linters declarados mas não instalados.
-- Registrar StyLua, Selene e SQLFluff diretamente em `none-ls`.
-- Recriar `nvim-lint` somente para ShellCheck com autocmds públicos e sem
-  timers globais, já que esse builtin foi removido do `none-ls`.
+- Registrar StyLua e SQLFluff diretamente no `conform.nvim`.
+- Configurar `nvim-lint` para Selene, SQLFluff e ShellCheck com autocmds
+  públicos e sem timers globais.
 - Ativar Selene e SQLFluff apenas em projetos que tenham seus respectivos
   arquivos de configuração.
-- Manter formatação automática via AstroLSP, desabilitando somente a
-  capacidade de formatação do `lua_ls` e do `sqls`.
+- Deixar o Conform controlar a formatação automática e usar formatadores LSP
+  como fallback, mantendo `lua_ls` e `sqls` fora desse fallback.
 
 ### 5. Atualizar UI e plugins auxiliares
 
 - Simplificar AstroUI para usar seus ícones atuais.
 - Configurar TokyoNight por `opts` e deixar AstroUI aplicar o colorscheme.
-- Remover opções inexistentes de `transparent.nvim` eliminando o plugin.
+- Remover opções inexistentes e referências ao antigo Neo-tree da configuração
+  de `transparent.nvim`.
 - Remover overrides LSP depreciados do Noice.
 - Remover a dependência não utilizada de `nvim-notify`.
 - Remover `lsp_signature.nvim`.
@@ -119,8 +121,7 @@ através do histórico e do diff do Git.
 ### 6. Remover resíduos e código inativo
 
 - Excluir `mason.lua`, `treesitter.lua` e `polish.lua`, todos desativados.
-- Ativar e reescrever `none-ls.lua`, removendo o retorno antecipado que
-  impedia a execução do arquivo.
+- Substituir e excluir `none-ls.lua` depois de migrar formatação e diagnóstico.
 - Excluir a configuração inativa de `nvim-ufo`.
 - Excluir regras demonstrativas do `nvim-autopairs`, incluindo o par global
   de letras `a`.
@@ -171,7 +172,7 @@ através do histórico e do diff do Git.
 Migração concluída e validada em 30 de julho de 2026:
 
 - AstroNvim 6.0.6 executado sobre Neovim 0.12.4.
-- Grafo final com 47 plugins e nenhum módulo do AstroCommunity ou
+- Grafo final com 44 plugins e nenhum módulo do AstroCommunity ou
   `nvim-cmp`.
 - `:Lazy update`, `:Lazy clean` e `:Lazy check` concluídos sem atualização
   pendente.
@@ -181,8 +182,13 @@ Migração concluída e validada em 30 de julho de 2026:
 - LSPs `lua_ls`, `rust_analyzer`, `jsonls`, `yamlls`, `sqls`, `taplo` e
   `marksman` anexados aos respectivos buffers.
 - SchemaStore materializado com 1.402 schemas JSON e 1.309 schemas YAML.
-- ShellCheck executado pelo `nvim-lint`, com diagnóstico `SC2086` confirmado.
-- Startup headless aquecido medido em aproximadamente 32 ms, contra
+- Selene, SQLFluff e ShellCheck executados pelo `nvim-lint`, com diagnósticos
+  funcionais confirmados.
+- Conform validado com formatação automática de Lua e SQL.
+- Snacks Explorer, destaque, busca e navegação de TODOs validados.
+- `transparent.nvim` restaurado diretamente; fundo transparente e sólido
+  validados pelos comandos nativos.
+- Startup headless aquecido medido em aproximadamente 33 ms, contra
   aproximadamente 128 ms no estado inicial.
 
 O health check completo do Snacks inspeciona também módulos explicitamente
@@ -190,20 +196,16 @@ desabilitados. Por isso, em modo headless ele ainda relata requisitos de
 imagem e que dashboard/input/picker não abriram; esses avisos não representam
 recursos habilitados nem erros de startup.
 
-## Acompanhamento de dependência transitiva
+## Dependência transitiva resolvida
 
 `plenary.nvim` informa que não é mais mantido ativamente e que correções
-críticas seriam aceitas somente até 30 de junho de 2026. Ele não é configurado
-diretamente neste repositório, mas ainda é necessário por `none-ls`,
-Neo-tree e Todo Comments no snapshot atual do AstroNvim v6.
+críticas seriam aceitas somente até 30 de junho de 2026. A revisão posterior
+substituiu `none-ls`, Neo-tree e Todo Comments por Conform, `nvim-lint`,
+Snacks Explorer e `mini.hipatterns`. `plenary.nvim` e os antigos consumidores
+foram removidos do grafo, do diretório de plugins e do lockfile.
 
-Não foi removido porque isso eliminaria funcionalidades ativas. Em uma
-próxima revisão maior, avaliar em conjunto:
-
-1. substituir `none-ls` por `conform.nvim` e ampliar o uso de `nvim-lint`;
-2. substituir Neo-tree pelo Explorer do Snacks;
-3. remover ou substituir Todo Comments;
-4. confirmar que `plenary.nvim` deixou o grafo antes de limpar o plugin.
+O plano detalhado, os critérios e os testes dessa implantação estão em
+[`updates_plenary_features.md`](updates_plenary_features.md).
 
 ## Referências verificadas
 

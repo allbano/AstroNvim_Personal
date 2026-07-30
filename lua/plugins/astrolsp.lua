@@ -23,12 +23,24 @@ return {
         "yamlls",
       },
 
-      -- Format on save with external formatters exposed by none-ls. The Lua and
-      -- SQL servers are disabled as formatters to keep one formatter per filetype.
+      -- Conform owns format-on-save. AstroLSP still exposes LSP formatters as
+      -- Conform fallbacks, except for the intentionally disabled Lua and SQL ones.
       formatting = {
-        format_on_save = { enabled = true },
+        format_on_save = { enabled = false },
         disabled = { "lua_ls", "sqls" },
-        timeout_ms = 2000,
+      },
+
+      -- Remove AstroLSP's buffer-local formatter mappings so the equivalent
+      -- global Conform mappings remain authoritative after an LSP attaches.
+      mappings = {
+        n = {
+          ["<Leader>lf"] = false,
+          ["<Leader>uf"] = false,
+          ["<Leader>uF"] = false,
+        },
+        v = {
+          ["<Leader>lf"] = false,
+        },
       },
 
       -- Merge repository-specific preferences into Neovim's native LSP configs.

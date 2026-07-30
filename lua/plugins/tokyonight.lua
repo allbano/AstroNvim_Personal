@@ -4,10 +4,12 @@ return {
   lazy = true, -- lazy.nvim loads colorschemes automatically when requested.
   opts = {
     style = "moon", -- Use TokyoNight's higher-contrast moon palette.
-    transparent = true, -- Use the terminal background without another transparency plugin.
+    -- Keep a solid palette as the restore target for TransparentDisable.
+    -- transparent.nvim removes the selected backgrounds while it is enabled.
+    transparent = false,
     styles = {
-      sidebars = "transparent",
-      floats = "transparent",
+      sidebars = "dark",
+      floats = "dark",
     },
   },
 }
