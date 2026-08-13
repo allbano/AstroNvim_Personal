@@ -9,4 +9,8 @@ return {
   { "nvim-neo-tree/neo-tree.nvim", enabled = false },
   { "s1n7ax/nvim-window-picker", enabled = false },
   { "folke/todo-comments.nvim", enabled = false },
+
+  -- Terminals are provided by Snacks.terminal; the AstroNvim default spec of
+  -- toggleterm.nvim stays disabled so :Lazy clean can uninstall it.
+  { "akinsho/toggleterm.nvim", enabled = false },
 }

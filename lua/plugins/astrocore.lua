@@ -3,6 +3,11 @@ return {
   "AstroNvim/astrocore",
   ---@type AstroCoreOpts
   opts = function(_, opts)
+    -- Register the colorscheme persistence and terminal transparency hooks
+    -- before any theme is applied or any terminal buffer is opened.
+    require("config.colorscheme").setup()
+    require("config.terminal").setup()
+
     local config = {
       -- Enable editor-wide AstroNvim features and protect expensive features on large files.
       features = {

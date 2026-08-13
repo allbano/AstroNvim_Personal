@@ -7,6 +7,9 @@ return {
     -- Keep a solid palette as the restore target for TransparentDisable.
     -- transparent.nvim removes the selected backgrounds while it is enabled.
     transparent = false,
+    -- Preserve the terminal emulator's ANSI palette inside `:terminal`: do not
+    -- rewrite `g:terminal_color_*` with the theme's own 16 colors.
+    terminal_colors = false,
     styles = {
       sidebars = "dark",
       floats = "dark",

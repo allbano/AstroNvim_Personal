@@ -11,9 +11,12 @@ AstroCommunity não é utilizado.
 - Schemas atuais para JSON e YAML com `schemastore.nvim`.
 - Formatação com `conform.nvim`, StyLua e SQLFluff, usando LSP como fallback.
 - Diagnóstico externo com `nvim-lint`, Selene, SQLFluff e ShellCheck.
-- Interface com TokyoNight, transparência alternável por `transparent.nvim`,
-  Noice, Snacks Explorer, Aerial, Rainbow Delimiters e destaque de TODOs com
-  `mini.hipatterns`.
+- Interface com TokyoNight e Catppuccin, com a última escolha de tema persistida
+  entre sessões e alternável por `:colorscheme` ou `<Leader>ft`, transparência
+  alternável por `transparent.nvim`, Noice, Snacks Explorer e Terminal, Aerial,
+  Rainbow Delimiters e destaque de TODOs com `mini.hipatterns`.
+- Terminal interno (`:terminal`/`Snacks.terminal`) transparente sobre o fundo do
+  emulador, preservando as cores ANSI do bash.
 - Winbar com caminho, nome do arquivo e breadcrumbs de símbolos.
 
 ## Requisitos
@@ -69,4 +72,6 @@ A implantação que removeu a dependência transitiva de `plenary.nvim` está em
 - `init.lua`: bootstrap mínimo do `lazy.nvim`.
 - `lua/lazy_setup.lua`: import do AstroNvim v6 e dos specs locais.
 - `lua/plugins/`: plugins e overrides separados por responsabilidade.
+- `lua/config/`: módulos auxiliares (persistência de tema e transparência do
+  terminal).
 - `docs/`: documentação de manutenção e migração.

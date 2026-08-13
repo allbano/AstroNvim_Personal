@@ -2,10 +2,9 @@
 return {
   "catppuccin/nvim",
   name = "catppuccin", -- Give lazy.nvim the module name used by Catppuccin.
-  -- Keep the colors directory on Neovim's runtimepath so every flavour appears
-  -- in :colorscheme completion and in the interactive theme picker.
-  lazy = false,
-  priority = 1000, -- Configure the colorscheme before other startup plugins.
+  -- Load on demand through `:colorscheme` or the theme picker so the plugin
+  -- is not installed or configured at startup unless the user selects it.
+  lazy = true,
   opts = {
     flavour = "mocha", -- Use Catppuccin's dark Mocha palette by default.
 
@@ -14,5 +13,9 @@ return {
     float = {
       transparent = false, -- Keep floating windows solid when transparency is off.
     },
+
+    -- Preserve the terminal emulator's ANSI palette inside `:terminal`: the
+    -- default is already false, kept explicit to document the intent.
+    term_colors = false,
   },
 }
