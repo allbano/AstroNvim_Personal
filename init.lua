@@ -1,7 +1,7 @@
 -- Bootstrap lazy.nvim before loading the AstroNvim plugin specification.
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
--- AstroNvim v6 requires a Neovim version that exposes libuv through `vim.uv`.
+-- AstroNvim v7 requires a Neovim version that exposes libuv through `vim.uv`.
 if not (vim.env.LAZY or vim.uv.fs_stat(lazypath)) then
   -- stylua: ignore
   local result = vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })

@@ -2,13 +2,13 @@
 require("lazy").setup({
   {
     "AstroNvim/AstroNvim",
-    version = "^6", -- Follow stable AstroNvim v6 releases instead of nightly commits.
+    version = "^7", -- Follow stable AstroNvim v7 releases instead of nightly commits.
     import = "astronvim.plugins",
     opts = {
       mapleader = " ", -- Configure the leader before plugin mappings are created.
       maplocalleader = ",", -- Use comma for filetype-local mappings.
       icons_enabled = true, -- Enable Nerd Font icons throughout AstroNvim.
-      pin_plugins = nil, -- Use the plugin snapshot associated with the selected v6 release.
+      pin_plugins = nil, -- Use the plugin snapshot associated with the selected v7 release.
       update_notifications = true, -- Notify when a second update is needed for a new snapshot.
     },
   },

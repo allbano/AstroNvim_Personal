@@ -1,6 +1,6 @@
 # Configuração pessoal do Neovim
 
-Configuração baseada no AstroNvim v6 e validada com Neovim 0.12. Todas as
+Configuração baseada no AstroNvim v7 e compatível com Neovim 0.12 ou posterior. Todas as
 extensões adicionais são declaradas diretamente neste repositório; o
 AstroCommunity não é utilizado.
 
@@ -70,7 +70,7 @@ A implantação que removeu a dependência transitiva de `plenary.nvim` está em
 ## Estrutura
 
 - `init.lua`: bootstrap mínimo do `lazy.nvim`.
-- `lua/lazy_setup.lua`: import do AstroNvim v6 e dos specs locais.
+- `lua/lazy_setup.lua`: import do AstroNvim v7 e dos specs locais.
 - `lua/plugins/`: plugins e overrides separados por responsabilidade.
 - `lua/config/`: módulos auxiliares (persistência de tema e transparência do
   terminal).
