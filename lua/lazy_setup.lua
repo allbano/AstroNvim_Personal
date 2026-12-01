@@ -9,7 +9,7 @@ require("lazy").setup({
       maplocalleader = ",", -- Use comma for filetype-local mappings.
       icons_enabled = true, -- Enable Nerd Font icons throughout AstroNvim.
       pin_plugins = nil, -- Use the plugin snapshot associated with the selected v7 release.
-      update_notifications = true, -- Notify when a second update is needed for a new snapshot.
+      update_notification = true, -- Notify when a second update is needed for a new snapshot.
     },
   },
   { import = "plugins" }, -- Apply repository-specific plugins and overrides.

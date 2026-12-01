@@ -2,9 +2,12 @@
 return {
   "catppuccin/nvim",
   name = "catppuccin", -- Give lazy.nvim the module name used by Catppuccin.
-  -- Load on demand through `:colorscheme` or the theme picker so the plugin
-  -- is not installed or configured at startup unless the user selects it.
-  lazy = true,
+  -- Keep the plugin's colors directory on Neovim's runtimepath so every
+  -- flavour appears in `:colorscheme` completion and in the theme picker.
+  -- `lazy = true` hides them from completion: Neovim only scans `colors/`
+  -- directories that are already on the runtimepath.
+  lazy = false,
+  priority = 1000, -- Configure the colorscheme before other startup plugins.
   opts = {
     flavour = "mocha", -- Use Catppuccin's dark Mocha palette by default.
 
